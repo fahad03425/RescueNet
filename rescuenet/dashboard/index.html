@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RescueNet — Decentralized Disaster Response Node</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="pulse-dot" id="ws-dot"></div>
+      <div>
+        <h1>RESCUENET <span class="badge badge-node" id="node-id-badge">LOADING...</span></h1>
+        <p class="subtitle" id="node-subtitle">Independent Decentralized P2P Node</p>
+      </div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi"><span class="kpi-label">Transports</span><strong id="kpi-transports">-</strong></div>
+      <div class="kpi"><span class="kpi-label">Peers</span><strong id="kpi-peers">0 / 0</strong></div>
+      <div class="kpi"><span class="kpi-label">Events</span><strong id="kpi-events">0</strong></div>
+      <div class="kpi"><span class="kpi-label">Lamport Clock</span><strong id="kpi-clock">0</strong></div>
+      <div class="kpi"><span class="kpi-label">Pending Queue</span><strong id="kpi-pending">0</strong></div>
+      <div class="kpi"><span class="kpi-label">Conflicts</span><strong id="kpi-conflicts">0</strong></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="sos">SOS Requests</button>
+    <button class="tab" data-tab="resources">Resources</button>
+    <button class="tab" data-tab="volunteers">Volunteers</button>
+    <button class="tab" data-tab="missing">Missing Persons</button>
+    <button class="tab" data-tab="network">Network &amp; Faults</button>
+    <button class="tab" data-tab="events">Event Log &amp; Conflicts</button>
+  </nav>
+
+  <main class="container">
+    <!-- SOS TAB -->
+    <section class="panel active" id="tab-sos">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Submit Emergency SOS</h2>
+          <form id="sos-form" class="form-grid">
+            <label>Description
+              <textarea name="description" rows="2" required placeholder="e.g., Person trapped in damaged building"></textarea>
+            </label>
+            <div class="row-2">
+              <label>Latitude <input type="number" step="any" name="latitude" value="33.6844" required /></label>
+              <label>Longitude <input type="number" step="any" name="longitude" value="73.0479" required /></label>
+            </div>
+            <div class="row-3">
+              <label>People Affected <input type="number" min="1" name="people_affected" value="2" required /></label>
+              <label>Priority
+                <select name="priority">
+                  <option value="CRITICAL" selected>CRITICAL</option>
+                  <option value="HIGH">HIGH</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="LOW">LOW</option>
+                </select>
+              </label>
+              <label>Assistance
+                <select name="assistance_type">
+                  <option value="RESCUE">RESCUE</option>
+                  <option value="MEDICAL">MEDICAL</option>
+                  <option value="EVACUATION">EVACUATION</option>
+                  <option value="SUPPLIES">SUPPLIES</option>
+                </select>
+              </label>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" name="medical_required" checked /> Medical assistance required
+            </label>
+            <button type="submit" class="btn btn-danger">Broadcast SOS Event</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Active SOS Requests</h2>
+          <div id="sos-list" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESOURCES TAB -->
+    <section class="panel" id="tab-resources">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Report Resource Availability</h2>
+          <form id="resource-form" class="form-grid">
+            <div class="row-2">
+              <label>Location <input type="text" name="location" required placeholder="Sector F-8 Camp" /></label>
+              <label>Resource Type
+                <select name="resource_type">
+                  <option value="medical_kits">Medical Kits</option>
+                  <option value="drinking_water">Drinking Water</option>
+                  <option value="food_packs">Food Packs</option>
+                  <option value="shelter_beds">Shelter Beds</option>
+                  <option value="rescue_gear">Rescue Gear</option>
+                </select>
+              </label>
+            </div>
+            <div class="row-3">
+              <label>Reported Qty <input type="number" min="0" name="reported_quantity" value="20" required /></label>
+              <label>Allocated Qty <input type="number" min="0" name="allocated_quantity" value="0" /></label>
+              <label>Unit <input type="text" name="unit" value="kits" required /></label>
+            </div>
+            <button type="submit" class="btn btn-primary">Publish Resource Report</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Replicated Resources</h2>
+          <div id="resource-list" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOLUNTEERS TAB -->
+    <section class="panel" id="tab-volunteers">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Register Volunteer</h2>
+          <form id="volunteer-form" class="form-grid">
+            <div class="row-2">
+              <label>Name / Callsign <input type="text" name="name" required placeholder="Dr. Ayesha Khan" /></label>
+              <label>Location <input type="text" name="location" required placeholder="Base Camp North" /></label>
+            </div>
+            <label>Skills <input type="text" name="skills" required placeholder="First Aid, Trauma Care, Search & Rescue" /></label>
+            <div class="row-2">
+              <label>Availability
+                <select name="status">
+                  <option value="AVAILABLE">AVAILABLE</option>
+                  <option value="BUSY">BUSY</option>
+                  <option value="OFFLINE">OFFLINE</option>
+                </select>
+              </label>
+              <label>Contact (Optional) <input type="text" name="contact" placeholder="Radio Ch-4" /></label>
+            </div>
+            <button type="submit" class="btn btn-primary">Register Volunteer</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Registered Volunteers</h2>
+          <div id="volunteer-list" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSING PERSONS TAB -->
+    <section class="panel" id="tab-missing">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Report Missing Person</h2>
+          <form id="missing-form" class="form-grid">
+            <label>Name (Optional) <input type="text" name="person_name" placeholder="Ali Raza" /></label>
+            <label>Identifying Description
+              <textarea name="description" rows="2" required placeholder="Blue jacket, last seen near bridge"></textarea>
+            </label>
+            <div class="row-2">
+              <label>Last Seen Location <input type="text" name="last_seen_location" required placeholder="Central Bridge" /></label>
+              <label>Last Seen Time <input type="text" name="last_seen_time" required placeholder="14:20 local" /></label>
+            </div>
+            <button type="submit" class="btn btn-warn">Publish Missing-Person Report</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Missing-Person Reports</h2>
+          <div id="missing-list" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NETWORK & FAULTS TAB -->
+    <section class="panel" id="tab-network">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Known Peers &amp; Failure Detection</h2>
+            <button id="btn-trigger-sync" class="btn btn-sm btn-primary">Force Anti-Entropy Sync</button>
+          </div>
+          <div id="peer-list" class="item-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Demo &amp; Fault Injection Controls</h2>
+          <div class="fault-controls">
+            <div class="toggle-row">
+              <span>Wi-Fi LAN Transport</span>
+              <button id="btn-toggle-wifi" class="btn btn-sm btn-primary">Enabled</button>
+            </div>
+            <div class="toggle-row">
+              <span>BLE Transport</span>
+              <button id="btn-toggle-ble" class="btn btn-sm btn-primary">Enabled</button>
+            </div>
+            <div class="row-2" style="margin-top:10px;">
+              <input type="text" id="input-block-peer" placeholder="Peer ID to partition (e.g. NODE_C)" />
+              <div style="display:flex;gap:6px;">
+                <button id="btn-block-peer" class="btn btn-sm btn-danger">Block Peer</button>
+                <button id="btn-clear-blocks" class="btn btn-sm btn-secondary">Heal All</button>
+              </div>
+            </div>
+            <p class="muted" id="blocked-peers-display">Blocked peers: none</p>
+          </div>
+
+          <h3 style="margin-top:18px;">Persistent Store-and-Forward Queue</h3>
+          <div id="pending-list" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVENT LOG & CONFLICTS TAB -->
+    <section class="panel" id="tab-events">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Detected Concurrent Conflicts (Vector Clocks)</h2>
+          <div id="conflict-list" class="item-list"></div>
+          <h3 style="margin-top:18px;">Node PDC Metrics</h3>
+          <pre id="metrics-box" class="code-box">{}</pre>
+        </div>
+
+        <div class="card">
+          <h2>Replicated Event Log (Append-Only)</h2>
+          <div id="event-list" class="item-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
